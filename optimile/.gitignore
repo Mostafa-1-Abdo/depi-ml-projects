@@ -228,3 +228,18 @@ data/processed/*
 # Ignore large exported model binaries
 models/*
 !models/.gitkeep
+
+# OptiMile local workspace cache & MLflow
+workspace/
+mlruns/
+*.parquet
+*.db
+*.sqlite
+*.sqlite3
+*.pt
+*.pth
+*.ckpt
+*.joblib
+*.pkl
+*.ubj
+*.cbm

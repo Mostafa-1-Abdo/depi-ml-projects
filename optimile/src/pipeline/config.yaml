@@ -1,0 +1,48 @@
+project_name: optimile
+dataset_version: dataset_01
+random_seed: 42
+
+drive:
+  folder_name: "OptiMile: AI Smart Last Mile Route Optimization"
+  workspace_rel: "workspace"
+  local_candidates:
+    - "D:/Repos/DEPI-ML-Projects/optimile"
+    - "D:/Cache/OptiMile_Drive"
+  windows_candidates:
+    - "G:/My Drive/OptiMile: AI Smart Last Mile Route Optimization"
+    - "G:/My Drive/DEPI/OptiMile: AI Smart Last Mile Route Optimization"
+  colab_candidates:
+    - "/content/drive/MyDrive/OptiMile: AI Smart Last Mile Route Optimization"
+    - "/content/drive/MyDrive/DEPI/OptiMile: AI Smart Last Mile Route Optimization"
+
+paths:
+  raw_inputs_rel: "data/raw/model_build_inputs"
+  processed_dataset_rel: "workspace/data/processed/dataset_01"
+  artifacts_tier1_rel: "workspace/artifacts/tier1"
+  artifacts_tier2_rel: "workspace/artifacts/tier2"
+  artifacts_tier3_rel: "workspace/artifacts/tier3"
+  mlruns_rel: "workspace/mlruns"
+  mlflow_db_rel: "workspace/mlflow.db"
+  reports_rel: "workspace/reports"
+
+artifacts:
+  tier1:
+    - "tier1_best_tree_model.joblib"
+    - "tier1_val_benchmark.csv"
+    - "place_history_tables.npz"
+  tier2:
+    - "tier2_best_tree_model.joblib"
+    - "tier2_feature_cols.json"
+    - "tier2_cat_mappings.json"
+    - "results_summary.csv"
+  tier3:
+    - "tier3_ppo_best_ckpt.pt"
+    - "tier3_e2e_tier1_check.csv"
+    - "tier3_route_results.csv"
+    - "tier3_val_benchmark.csv"
+    - "tier3_config.json"
+
+benchmarks:
+  primary_gain_pct: 11.63
+  e2e_sanity_check_gain_pct: 22.18
+  e2e_sanity_check_routes: 10
