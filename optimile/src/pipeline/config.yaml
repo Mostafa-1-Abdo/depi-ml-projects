@@ -17,7 +17,7 @@ drive:
 
 paths:
   raw_inputs_rel: "data/raw/model_build_inputs"
-  processed_dataset_rel: "workspace/data/processed/dataset_01"
+  processed_dataset_rel: "data/processed/dataset_01"
   artifacts_tier1_rel: "workspace/artifacts/tier1"
   artifacts_tier2_rel: "workspace/artifacts/tier2"
   artifacts_tier3_rel: "workspace/artifacts/tier3"
@@ -30,17 +30,22 @@ artifacts:
     - "tier1_best_tree_model.joblib"
     - "tier1_val_benchmark.csv"
     - "place_history_tables.npz"
+
   tier2:
     - "tier2_best_tree_model.joblib"
+    - "tier2_catboost_model.cbm"
     - "tier2_feature_cols.json"
     - "tier2_cat_mappings.json"
+    - "tier2_place_history.pkl"
     - "results_summary.csv"
+
   tier3:
-    - "tier3_ppo_best_ckpt.pt"
+    - "tier3_ppo_policy.pt"
+    - "tier3_bc_policy.pt"
+    - "tier3_config.json"
     - "tier3_e2e_tier1_check.csv"
     - "tier3_route_results.csv"
     - "tier3_val_benchmark.csv"
-    - "tier3_config.json"
 
 benchmarks:
   primary_gain_pct: 11.63

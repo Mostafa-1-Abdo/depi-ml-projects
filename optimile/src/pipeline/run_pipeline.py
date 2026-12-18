@@ -94,20 +94,23 @@ def main(argv: List[str] | None = None) -> int:
     print(
         f"[INFO] MLflow DB:      {p.mlflow_db_path} (exists={p.mlflow_db_path.exists()})")
 
+    if args.prepare:
+        print("[STEP] Running prepare_data.py...")
+        run_prepare_data(p)
+
+    # Check artifacts after optional preparation so the status is not stale.
     missing = check_required_artifacts(p, cfg)
     if missing:
         print(f"[WARN] Missing artifacts: {missing}")
         if args.strict_artifacts:
             return 2
 
-    if args.prepare:
-        print("[STEP] Running prepare_data.py...")
-        run_prepare_data(p)
-
     if not args.skip_verify:
-        parquet_ready = (p.processed_dataset_dir / "tier1_train.parquet").exists() and (
-            p.processed_dataset_dir / "tier2_train.parquet"
-        ).exists()
+        required_parquets = (
+            p.processed_dataset_dir / "tier1_train.parquet",
+            p.processed_dataset_dir / "tier2_train.parquet",
+        )
+        parquet_ready = all(path.is_file() for path in required_parquets)
         if not parquet_ready:
             print(
                 f"[WARN] Parquet files not found under {p.processed_dataset_dir}; "
@@ -142,8 +145,10 @@ def main(argv: List[str] | None = None) -> int:
                     "missing_artifacts_count": sum(len(v) for v in missing.values()),
                 },
                 metrics={
-                    "primary_gain_pct": hb["primary_gain_pct"],
-                    "e2e_sanity_check_gain_pct": hb["e2e_sanity_check"]["gain_pct"],
+                    **({"primary_gain_pct": float(hb["primary_gain_pct"])}
+                       if hb.get("primary_gain_pct") is not None else {}),
+                    **({"e2e_sanity_check_gain_pct": float(hb["e2e_sanity_check"]["gain_pct"])}
+                       if hb["e2e_sanity_check"].get("gain_pct") is not None else {}),
                     "tier3_route_results_rows": float(
                         report["artifacts_summary"]["tier3_route_results_rows"]
                     ),
@@ -154,6 +159,19 @@ def main(argv: List[str] | None = None) -> int:
                 paths=p,
             )
             print(f"[INFO] Logged MLflow run_id: {run_id}")
+
+    final_missing = check_required_artifacts(p, cfg)
+    if final_missing:
+        print(f"[WARN] Pipeline finished with missing artifacts: {final_missing}")
+    if not args.skip_verify:
+        required_parquets = (
+            p.processed_dataset_dir / "tier1_train.parquet",
+            p.processed_dataset_dir / "tier2_train.parquet",
+        )
+        if not all(path.is_file() for path in required_parquets):
+            print("[WARN] Data verification was not completed because required Parquet files are unavailable.")
+            print("[DONE] Pipeline orchestration completed with warnings.")
+            return 1
 
     print("[DONE] Pipeline orchestration completed.")
     return 0

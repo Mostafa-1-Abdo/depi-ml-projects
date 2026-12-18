@@ -243,3 +243,5 @@ mlruns/
 *.pkl
 *.ubj
 *.cbm
+*.npz
+*.zip

@@ -11,7 +11,10 @@ from .paths import (
     repo_root,
     resolve_drive_root,
 )
-from .run_pipeline import main as run_pipeline_main
+def run_pipeline_main(*args, **kwargs):
+    from .run_pipeline import main
+    return main(*args, **kwargs)
+    
 from .tracker import (
     configure_mlflow,
     list_experiments,
