@@ -222,6 +222,8 @@ __marimo__/
 # Project Specific - Data & Models
 data/processed/*
 !data/processed/.gitkeep
+data/raw/*
+!data/raw/.gitkeep
 
 # Ignore large exported model binaries during experimentation
 models/*.pkl
