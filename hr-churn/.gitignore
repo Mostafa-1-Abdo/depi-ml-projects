@@ -197,11 +197,7 @@ cython_debug/
 .abstra/
 
 # Visual Studio Code
-#   Visual Studio Code specific template is maintained in a separate VisualStudioCode.gitignore that
-#   can be found at https://github.com/github/gitignore/blob/main/Global/VisualStudioCode.gitignore
-#   and can be added to the global gitignore or merged into this file. However, if you prefer, you
-#   could uncomment the following to ignore the entire vscode folder
-# .vscode/
+.vscode/
 # Temporary file for partial code execution
 tempCodeRunnerFile.py
 
@@ -219,14 +215,13 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# Project Specific - Data & Models
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Project Specific - Data
 data/processed/*
 !data/processed/.gitkeep
 data/raw/*
 !data/raw/.gitkeep
-
-# Ignore large exported model binaries during experimentation
-models/*.pkl
-models/*.joblib
-models/*.h5
-!models/.gitkeep
