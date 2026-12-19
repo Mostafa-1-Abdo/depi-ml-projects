@@ -2,12 +2,12 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-from typing import Any, Dict, Iterable, Optional
-
-import mlflow
-from mlflow.tracking import MlflowClient
+from typing import TYPE_CHECKING, Any, Dict, Iterable, Optional
 
 from .paths import OptiMilePaths, build_paths, load_config
+
+if TYPE_CHECKING:
+    from mlflow.tracking import MlflowClient
 
 
 def resolve_tracking_uri(paths: OptiMilePaths | None = None) -> str:
@@ -21,6 +21,9 @@ def configure_mlflow(
     paths: OptiMilePaths | None = None,
     experiment_name: str = "optimile_pipeline",
 ) -> MlflowClient:
+    import mlflow
+    from mlflow.tracking import MlflowClient
+
     p = paths or build_paths(create_missing_dirs=False)
     uri = resolve_tracking_uri(p)
 
@@ -40,6 +43,8 @@ def configure_mlflow(
 
 
 def list_experiments(paths: OptiMilePaths | None = None) -> Dict[str, str]:
+    from mlflow.tracking import MlflowClient
+
     client = MlflowClient(tracking_uri=resolve_tracking_uri(paths))
     return {exp.name: exp.experiment_id for exp in client.search_experiments()}
 
@@ -53,6 +58,8 @@ def log_run_summary(
     experiment_name: str = "optimile_pipeline",
     paths: OptiMilePaths | None = None,
 ) -> str:
+    import mlflow
+
     configure_mlflow(paths=paths, experiment_name=experiment_name)
     with mlflow.start_run(run_name=run_name) as active_run:
         if params:
