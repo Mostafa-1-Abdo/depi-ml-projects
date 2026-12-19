@@ -1,0 +1,22 @@
+name: Build OptiMile Docker Image
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "optimile/Dockerfile"
+      - "optimile/.dockerignore"
+      - "optimile/requirements-serving.txt"
+      - "optimile/src/**"
+      - ".github/workflows/docker.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t optimile-serving:latest ./optimile
