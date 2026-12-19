@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import logging
+import os
+import shutil
 from contextlib import asynccontextmanager
 from typing import Any, Literal
 
@@ -8,6 +10,7 @@ from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel, Field, model_validator
 
 from src.inference import DEPOT_COORDS
+from src.pipeline.paths import build_paths
 from src.serving.predictor import (
     get_available_routes,
     get_e2e_report,
@@ -19,6 +22,47 @@ from src.serving.predictor import (
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("optimile.api")
+
+REQUIRED_ARTIFACT_FILES = (
+    ("tier1_best_tree_model.joblib", "tier1/tier1_best_tree_model.joblib"),
+    ("place_history_tables.npz", "tier1/place_history_tables.npz"),
+    ("tier2_best_tree_model.joblib", "tier2/tier2_best_tree_model.joblib"),
+    ("tier2_feature_cols.json", "tier2/tier2_feature_cols.json"),
+    ("tier2_cat_mappings.json", "tier2/tier2_cat_mappings.json"),
+    ("tier2_place_history.pkl", "tier2/tier2_place_history.pkl"),
+    ("tier3_ppo_policy.pt", "tier3/tier3_ppo_policy.pt"),
+    ("tier3_config.json", "tier3/tier3_config.json"),
+)
+
+
+def download_missing_artifacts() -> None:
+    repo_id = os.environ.get("HF_ARTIFACTS_REPO", "").strip()
+    if not repo_id:
+        return
+
+    paths = build_paths(create_missing_dirs=False)
+    artifacts_root = paths.workspace_dir / "artifacts"
+    missing = [
+        (hf_name, local_rel)
+        for hf_name, local_rel in REQUIRED_ARTIFACT_FILES
+        if not (artifacts_root / local_rel).is_file()
+    ]
+    if not missing:
+        return
+
+    from huggingface_hub import hf_hub_download
+
+    token = os.environ.get("HF_TOKEN") or None
+    for hf_name, local_rel in missing:
+        dest = artifacts_root / local_rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        logger.info("Downloading %s from %s -> %s", hf_name, repo_id, dest)
+        cached_path = hf_hub_download(
+            repo_id=repo_id,
+            filename=hf_name,
+            token=token,
+        )
+        shutil.copy2(cached_path, dest)
 
 
 class StopInput(BaseModel):
@@ -38,7 +82,8 @@ class StopInput(BaseModel):
         if self.volume_cm3 > 0 and self.max_pkg_volume_cm3 > self.volume_cm3:
             raise ValueError("max_pkg_volume_cm3 cannot exceed volume_cm3.")
         if self.has_time_window and self.tw_end_h < self.tw_start_h:
-            raise ValueError("tw_end_h must be >= tw_start_h when has_time_window=True.")
+            raise ValueError(
+                "tw_end_h must be >= tw_start_h when has_time_window=True.")
         return self
 
 
@@ -58,6 +103,7 @@ class RouteByIdRequest(BaseModel):
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     try:
+        download_missing_artifacts()
         info = warmup_models()
         logger.info("Startup warmup: %s", info)
     except Exception as exc:  # keep /health alive to report exact fault
