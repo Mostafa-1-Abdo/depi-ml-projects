@@ -7,6 +7,7 @@
 
 **An end-to-end Machine Learning & Reinforcement Learning pipeline that predicts leg travel times, estimates per-stop service dwell durations, and solves open last-mile delivery routes with live ETA/ETD scheduling.**
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Streamlit%20Cloud-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)](https://optimile.streamlit.app)
 [![Docker CI](https://github.com/Mostafa-1-Abdo/depi-ml-projects/actions/workflows/docker.yml/badge.svg)](https://github.com/Mostafa-1-Abdo/depi-ml-projects/actions/workflows/docker.yml)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](#quickstart)
 [![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)](#api-reference)
@@ -27,7 +28,15 @@ Last-mile delivery routing breaks down when static distance matrices ignore real
 2. **Estimates** stop-level dwell/service durations using **CatBoost** on package and zone features.
 3. **Optimizes** the open-route visit sequence (starting at the depot, ending at the final stop) using a **PPO policy** refined with **2-opt / Or-opt** local search.
 
-The system is served through both a **FastAPI** REST backend and a dark-mode **Streamlit Route Intelligence** dashboard.
+The system is built with both a **FastAPI** REST backend and a dark-mode **Streamlit Route Intelligence** dashboard.
+
+---
+
+## Live Demo & Deployment Note
+
+- **Live Demo:** [`optimile.streamlit.app`](https://optimile.streamlit.app)
+- **How the live demo is deployed:** The **FastAPI backend** (`src/serving/app.py`) is a core part of the project architecture. However, since we didn't find a suitable hosting setup for the heavy multi-model backend, we configured the **Streamlit** app (`src/serving/dashboard.py`) to call the inference pipeline directly in-process via `src/serving/predictor.py`, and deployed that live on Streamlit Cloud.
+- **FastAPI Backend:** The API server and `Dockerfile` remain fully implemented in the repository for running the full separated backend/frontend setup locally or on a dedicated server.
 
 ---
 
@@ -88,7 +97,7 @@ The system is served through both a **FastAPI** REST backend and a dark-mode **S
 
 ## Route Intelligence Dashboard
 
-The Streamlit UI (`src/serving/dashboard.py`) runs directly on top of `src/serving/predictor.py`—no FastAPI or Docker container required for local exploration.
+The Streamlit UI (`src/serving/dashboard.py`) runs directly on top of `src/serving/predictor.py`—no FastAPI or Docker container required for local exploration or Streamlit Cloud hosting.
 
 - **Interactive `pydeck` Map:** Switch between `Entire route`, `Delivery stops only` (ideal when a depot sits far from a dense delivery cluster), or single-stop focus.
 - **Fullscreen Mode:** Expands the map to fill the viewport while keeping the manifest mounted off-screen so inline edits survive exiting fullscreen.
@@ -112,7 +121,7 @@ optimile/
 │       ├── predictor.py        # Model warmup, artifact checks, live route prediction
 │       ├── app.py              # FastAPI REST API server
 │       └── dashboard.py        # Streamlit Route Intelligence UI
-├── Dockerfile                  # Optional container build for cloud deployment
+├── Dockerfile                  # Container build for server deployment
 ├── .dockerignore
 ├── requirements-serving.txt    # Serving runtime dependencies
 └── README.md

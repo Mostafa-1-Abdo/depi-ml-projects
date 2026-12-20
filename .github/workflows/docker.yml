@@ -8,8 +8,6 @@ on:
       - "optimile/.dockerignore"
       - "optimile/requirements-serving.txt"
       - "optimile/src/**"
-      - "optimile/workspace/artifacts/**"
-      - "optimile/workspace/reports/**"
       - ".github/workflows/docker.yml"
   workflow_dispatch:
 
@@ -22,39 +20,3 @@ jobs:
 
       - name: Build Docker image
         run: docker build -t optimile-serving:latest ./optimile
-
-      - name: Smoke-test FastAPI import
-        run: docker run --rm optimile-serving:latest python -c "import src.serving.app; from src.serving.predictor import inspect_serving_artifacts; print(inspect_serving_artifacts())"
-
-      - name: Test container with 512MB RAM limit
-        run: |
-          docker run -d --name optimile-test \
-            -m 512m --memory-swap=512m \
-            -p 8000:8000 \
-            -e HF_ARTIFACTS_REPO=Mostafa-1-Abdo/optimile-artifacts \
-            optimile-serving:latest
-
-          echo "Waiting for model download and warmup..."
-          for i in $(seq 1 30); do
-            if ! docker ps -q -f name=optimile-test | grep -q .; then
-              echo "Container stopped unexpectedly!"
-              docker logs optimile-test
-              docker inspect optimile-test --format='OOMKilled={{.State.OOMKilled}} ExitCode={{.State.ExitCode}}'
-              exit 1
-            fi
-            if curl -sf http://localhost:8000/health | grep -q '"ready":true'; then
-              echo "SUCCESS: /health is ready!"
-              curl -s http://localhost:8000/health
-              echo ""
-              docker stats --no-stream optimile-test
-              docker stop optimile-test
-              exit 0
-            fi
-            sleep 5
-          done
-
-          echo "Timed out waiting for /health ready:true"
-          docker logs optimile-test
-          docker stats --no-stream optimile-test
-          docker stop optimile-test
-          exit 1

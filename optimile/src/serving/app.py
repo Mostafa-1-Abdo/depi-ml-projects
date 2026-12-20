@@ -104,11 +104,8 @@ class RouteByIdRequest(BaseModel):
 async def lifespan(_: FastAPI):
     try:
         download_missing_artifacts()
-        if os.environ.get("WARMUP_ON_STARTUP", "false").lower() in ("1", "true", "yes"):
-            info = warmup_models()
-            logger.info("Startup warmup: %s", info)
-        else:
-            logger.info("Startup warmup skipped (lazy loading enabled).")
+        info = warmup_models()
+        logger.info("Startup warmup: %s", info)
     except Exception as exc:  # keep /health alive to report exact fault
         logger.warning("Startup warmup failed: %s", exc)
     yield
