@@ -6,10 +6,13 @@ import html
 import io
 import logging
 import math
+import os
 import sys
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
+
+os.environ.setdefault("OMP_NUM_THREADS", "1")
 
 import pandas as pd
 import pydeck as pdk
@@ -961,6 +964,13 @@ st.markdown(
 )
 
 
+@st.cache_resource(show_spinner="Downloading model artifacts...")
+def _ensure_artifacts() -> None:
+    from src.serving.app import download_missing_artifacts
+
+    download_missing_artifacts()
+
+
 @st.cache_resource(show_spinner="Preparing route services...")
 def _cached_warmup() -> dict[str, Any]:
     return warmup_models()
@@ -1325,7 +1335,6 @@ def _inject_fullscreen_css() -> None:
             gap: 0.5rem;
         }
 
-        /* إخفاء كامل للـ manifest والجدول والـ caption في وضع Fullscreen */
         [data-testid="stDataEditor"],
         [data-testid="stDataFrame"],
         [data-testid="stCaptionContainer"],
@@ -1575,8 +1584,6 @@ def _build_map(
         center_lat = route_center_lat
         center_lng = route_center_lng
         zoom = route_zoom
-        # Tiny alternating epsilon forces Deck.gl/MapLibre to re-apply
-        # initial_view_state after manual pan/zoom on every Fit route click.
         center_lat += (fit_nonce % 2) * 1e-5
         zoom += (fit_nonce % 2) * 1e-4
 
@@ -1876,7 +1883,6 @@ def _toggle_fullscreen() -> None:
     st.session_state["map_fullscreen"] = not bool(
         st.session_state.get("map_fullscreen", False)
     )
-    # Re-fit bounds automatically for the new viewport aspect ratio.
     st.session_state["fit_nonce"] = (
         st.session_state.get("fit_nonce", 0) + 1
     )
@@ -2097,6 +2103,15 @@ with st.sidebar:
     )
 
     try:
+        try:
+            for key in ("HF_ARTIFACTS_REPO", "HF_TOKEN", "WARMUP_ON_STARTUP"):
+                if key not in os.environ and key in st.secrets:
+                    os.environ[key] = str(st.secrets[key])
+        except Exception:
+            pass
+
+        _ensure_artifacts()
+
         artifact_status = inspect_serving_artifacts()
         if not artifact_status.get("ready", False):
             LOGGER.error(
@@ -2109,14 +2124,15 @@ with st.sidebar:
             )
             st.stop()
 
-        warmup = _cached_warmup()
-        if not warmup.get("warmed", True):
-            LOGGER.error("Serving warmup did not complete.")
-            st.error(
-                "Route planning could not be initialized. "
-                "Please restart the application or contact the administrator."
-            )
-            st.stop()
+        if os.environ.get("WARMUP_ON_STARTUP", "false").lower() in ("1", "true", "yes"):
+            warmup = _cached_warmup()
+            if not warmup.get("warmed", True):
+                LOGGER.error("Serving warmup did not complete.")
+                st.error(
+                    "Route planning could not be initialized. "
+                    "Please restart the application or contact the administrator."
+                )
+                st.stop()
 
     except Exception:
         LOGGER.exception("OptiMile initialization failed.")
@@ -2396,7 +2412,6 @@ if (
     _clear_result_state()
     st.session_state["inputs_changed"] = True
 elif st.session_state.get("last_result") and departure_valid:
-    # Keep clock times synced live without discarding optimization results.
     st.session_state["last_dep_time"] = departure_time
 
 if run_clicked:
