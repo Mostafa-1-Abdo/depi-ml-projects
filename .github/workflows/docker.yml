@@ -2,7 +2,7 @@ name: Build OptiMile Docker Image
 
 on:
   push:
-    branches: [ "main", "test-docker" ]
+    branches: [ "main" ]
     paths:
       - "optimile/Dockerfile"
       - "optimile/.dockerignore"
