@@ -11,4 +11,4 @@ fastapi==0.168.1
 uvicorn==0.54.0
 pydantic==2.14.4
 huggingface-hub
-mlflow
+mlflow-skinny
