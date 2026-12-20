@@ -1,0 +1,5 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+-r optimile/requirements-serving.txt
+streamlit
+pydeck
+joblib
