@@ -21,10 +21,9 @@ This repository serves as a centralized monorepo containing two machine learning
 ### Project Highlights
 
 - **[`hr-churn`](./hr-churn):** Employee attrition intelligence predictor built to analyze workplace factors and classify churn risk.
-- **[`optimile`](./optimile):** Three-tier open-route last-mile delivery optimization system:
-  - **Tier 1:** Pairwise travel-time matrix prediction (**LightGBM**).
-  - **Tier 2:** Stop-level service/dwell estimation (**CatBoostRegressor**).
-  - **Tier 3:** Sequence optimization with ETA/ETD scheduling (**PPO_BestOfK_2opt_Oropt**).
+- **[`optimile`](./optimile):** Parallel two-branch last-mile delivery optimization system (Amazon Last Mile 2021 expanded to 9,184 routes across 5 US cities; 407 hold-out routes; **+11.63%** standalone Tier 3 vs. drivers):
+  - **Branch 1 (Sequencing):** **LightGBM** (Tier 1 pairwise travel-time matrix) → **PPO_BestOfK_2opt_Oropt** (Tier 3 open-route order) with **Zero Service-Time Leakage**.
+  - **Branch 2 (ETA / Dwell):** **CatBoostRegressor** (Tier 2 parallel stop service-time estimation), merged at **Serving / Streamlit**.
   - **Serving & MLOps:** FastAPI REST backend, interactive Streamlit Route Intelligence dashboard, production `Dockerfile`, and automated Docker build verification via GitHub Actions.
 
 ---
@@ -33,6 +32,8 @@ This repository serves as a centralized monorepo containing two machine learning
 
 ```text
 DEPI-ML-Projects/
+├── .devcontainer/
+│   └── devcontainer.json          # Dev container config for Streamlit
 ├── .github/workflows/docker.yml   # Automated Docker build CI for OptiMile
 ├── hr-churn/                      # Mini Project: Employee Attrition Predictor
 │   ├── data/
@@ -46,10 +47,14 @@ DEPI-ML-Projects/
 │   ├── notebooks/
 │   ├── scripts/
 │   ├── src/
+│   ├── workspace/
 │   ├── .dockerignore
 │   ├── .gitignore
 │   ├── Dockerfile
 │   ├── requirements-serving.txt
 │   ├── requirements.txt
 │   └── README.md
+├── LICENSE
+├── requirements.txt               # Root requirements for Streamlit Cloud deployment
 └── README.md
+```

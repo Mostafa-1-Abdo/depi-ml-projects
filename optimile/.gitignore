@@ -230,7 +230,8 @@ models/*
 !models/.gitkeep
 
 # OptiMile local workspace cache & MLflow
-workspace/
+workspace/*
+!workspace/.gitkeep
 mlruns/
 *.parquet
 *.db

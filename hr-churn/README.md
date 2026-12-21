@@ -67,11 +67,15 @@ Employee turnover creates direct hiring, onboarding, and productivity costs. Rat
 ```text
 hr-churn/
 ├── data/
-│   ├── raw/            # Local dataset directory (gitignored; place CSV here)
-│   └── processed/      # Placeholder for optional processed outputs
-├── notebooks/          # Independent end-to-end team notebooks (EDA → Modeling)
+│   ├── processed/                   # Processed datasets (ignored via .gitignore; .gitkeep tracked)
+│   └── raw/                         # Raw datasets (ignored via .gitignore; .gitkeep tracked)
+├── notebooks/
+│   ├── aisha_notebook.ipynb
+│   ├── mohamed_notebook.ipynb
+│   ├── mostafa_notebook.ipynb
+│   └── youssef_notebook.ipynb
 ├── .gitignore
-├── requirements.txt    # Python dependencies for running the notebooks
+├── requirements.txt                 # Python dependencies for running the notebooks
 └── README.md
 ```
 

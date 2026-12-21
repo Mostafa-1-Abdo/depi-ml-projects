@@ -5,7 +5,7 @@
 # OptiMile
 ### Route Intelligence & Last-Mile Optimization System
 
-**An end-to-end Machine Learning & Reinforcement Learning pipeline that predicts leg travel times, estimates per-stop service dwell durations, and solves open last-mile delivery routes with live ETA/ETD scheduling.**
+**A parallel two-branch Machine Learning & Reinforcement Learning pipeline that predicts leg travel times, estimates per-stop service dwell durations in parallel, and solves open last-mile delivery routes with live ETA/ETD scheduling.**
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Streamlit%20Cloud-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)](https://optimile.streamlit.app)
 [![Docker CI](https://github.com/Mostafa-1-Abdo/depi-ml-projects/actions/workflows/docker.yml/badge.svg)](https://github.com/Mostafa-1-Abdo/depi-ml-projects/actions/workflows/docker.yml)
@@ -22,11 +22,11 @@
 
 ## Why OptiMile?
 
-Last-mile delivery routing breaks down when static distance matrices ignore real-world travel dynamics and stop-level service times. **OptiMile** solves this as a **three-tier inference system**:
+Last-mile delivery routing breaks down when static distance matrices ignore real-world travel dynamics and stop-level service times. **OptiMile** solves this as a **parallel two-branch inference system**:
 
-1. **Predicts** pairwise travel durations between the depot and every delivery stop using **LightGBM**.
-2. **Estimates** stop-level dwell/service durations using **CatBoost** on package and zone features.
-3. **Optimizes** the open-route visit sequence (starting at the depot, ending at the final stop) using a **PPO policy** refined with **2-opt / Or-opt** local search.
+1. **Branch 1 (Sequencing):** Predicts pairwise travel durations between the depot and every delivery stop using **LightGBM** (`Tier 1`), then optimizes the open-route visit sequence using a **PPO policy** refined with **2-opt / Or-opt** local search (`Tier 3`).
+2. **Branch 2 (ETA / Dwell):** Estimates stop-level dwell/service durations in parallel using **CatBoost** (`Tier 2`) on package and zone features, ensuring **Zero Service-Time Leakage** inside the optimizer.
+3. **Merging:** Combines both branches at **Serving / Streamlit** to output ordered stops, total shift duration, and per-stop ETA/ETD schedules.
 
 The system is built with both a **FastAPI** REST backend and a dark-mode **Streamlit Route Intelligence** dashboard.
 
@@ -62,23 +62,41 @@ The system is built with both a **FastAPI** REST backend and a dark-mode **Strea
                       ▼
         ┌───────────────────────────┐
         │ src/inference/            │
-        │ Unified 3-Tier Pipeline   │
+        │ Parallel 2-Branch Pipeline│
         └───────┬───────────┬───────┘
                 │           │
-     ┌──────────▼─┐   ┌─────▼──────────┐   ┌───────────────────────────┐
-     │ Tier 1     │   │ Tier 2         │   │ Tier 3                    │
-     │ Travel-Time│   │ Service Dwell  │   │ Sequence Optimization     │
-     │ LightGBM   │   │ CatBoostReg.   │   │ PPO_BestOfK_2opt_Oropt    │
-     └────────────┘   └────────────────┘   └───────────────────────────┘
+     ┌──────────▼───────────▼──┐    ┌───────────────────────────┐
+     │ Branch 1: Sequencing    │    │ Branch 2: Parallel ETA    │
+     │ Tier 1 (LightGBM)       │    │ Tier 2 (CatBoostReg.)     │
+     │    ▼                    │    │ Per-stop service dwell    │
+     │ Tier 3 (PPO + 2/Or-opt) │    │ (NOT fed into Tier 3)     │
+     └──────────┬──────────────┘    └─────────────┬─────────────┘
+                └──────────────┬──────────────────┘
+                               ▼
+              Merged at Serving / Streamlit (ETA/ETD)
 ```
 
 | Tier | Module | Core Method / Artifact | Output |
 | :--- | :--- | :--- | :--- |
 | **Tier 1** | `tier1_inference` | `LightGBM` (travel-time matrix predictor) | Pairwise leg drive durations (s) |
-| **Tier 2** | `tier2_inference` | `CatBoostRegressor` (`tier2_best_tree_model.joblib`) | Per-stop service/dwell time (s) |
-| **Tier 3** | `tier3_inference` | `PPO_BestOfK_2opt_Oropt` | Open-route stop order & ETA/ETD schedule |
+| **Tier 2** | `tier2_inference` | `CatBoostRegressor` (`tier2_best_tree_model.joblib`) | Per-stop service/dwell time (s) — parallel |
+| **Tier 3** | `tier3_inference` | `PPO_BestOfK_2opt_Oropt` | Open-route stop order & route score |
 
-> **Planning Note:** Time-window fields (`has_time_window`, `tw_start_h`, `tw_end_h`) are used as **model features** rather than hard feasibility constraints.
+> **Planning Note & Data Governance:** Time-window fields (`has_time_window`, `tw_start_h`, `tw_end_h`) are used as **model features** rather than hard feasibility constraints. Because ~92% of packages lack hard time windows, **Tier 2** runs in parallel for ETA/shift duration and is **not** fed into **Tier 3** routing decisions (**Zero Service-Time Leakage**).
+
+---
+
+## Verified Benchmarks & Data Governance
+
+- **Dataset & Split:** Expanded from the Amazon Last Mile Routing Research Challenge 2021 (`9,184` routes across 5 US cities); route-level `70/15/15` split (`seed 42`) with `407` hold-out test routes.
+- **Zero Service-Time Leakage:** Tier 2 runs in parallel for ETA/shift duration and is **not** fed into Tier 3 routing decisions. Full `VRPTW` enforcement and routing-aware E2E loss remain future work.
+
+| Evaluation Scope | Metric | Result |
+| :--- | :--- | :--- |
+| **Tier 1 (`LightGBM`)** | Transit-time matrix | `MAE 45.21 s` · `R² 0.946` |
+| **Tier 2 (`CatBoost`)** | Service-time model (parallel) | `MAE 49.17 s` |
+| **Tier 3 Standalone (True matrices, 407 routes)** | Gain vs. human drivers | **+11.63%** |
+| **E2E Check (`Tier 1 → Tier 3`, 10 routes)** | Cascading gap (future work) | **+22.18%** |
 
 ---
 
@@ -112,22 +130,51 @@ The Streamlit UI (`src/serving/dashboard.py`) runs directly on top of `src/servi
 ```text
 optimile/
 ├── assets/
-│   └── logo.gif                # Animated brand mark rendered in dashboard empty state
-├── notebooks/                  # Training & experimentation notebooks (Tiers 1–3)
+│   └── logo.gif                     # Animated brand mark rendered in dashboard empty state
+├── data/
+│   ├── processed/                   # Processed datasets (ignored via .gitignore; .gitkeep tracked)
+│   └── raw/                         # Raw datasets (ignored via .gitignore; .gitkeep tracked)
+├── notebooks/
+│   ├── tier1/
+│   │   ├── linear_models.ipynb
+│   │   └── tree_based_models.ipynb
+│   ├── tier2/
+│   │   └── tree_based_models.ipynb
+│   └── tier3/
+│       └── PPO.ipynb
+├── scripts/
+│   └── export_eval_route_csv.py
 ├── src/
-│   ├── pipeline/               # Path resolution, config.yaml, E2E evaluation scripts
-│   ├── inference/              # Unified Tier 1–3 live inference workflow
+│   ├── __init__.py
+│   ├── prepare_data.py
+│   ├── verify_data.py
+│   ├── inference/
+│   │   ├── __init__.py
+│   │   ├── feature_engineering.py
+│   │   ├── tier1_inference.py
+│   │   ├── tier2_inference.py
+│   │   ├── tier3_inference.py
+│   │   └── tier_integration.py
+│   ├── pipeline/
+│   │   ├── __init__.py
+│   │   ├── config.yaml
+│   │   ├── evaluate_e2e.py
+│   │   ├── paths.py
+│   │   ├── run_pipeline.py
+│   │   └── tracker.py
 │   └── serving/
-│       ├── predictor.py        # Model warmup, artifact checks, live route prediction
-│       ├── app.py              # FastAPI REST API server
-│       └── dashboard.py        # Streamlit Route Intelligence UI
-├── Dockerfile                  # Container build for server deployment
+│       ├── __init__.py
+│       ├── app.py                   # FastAPI REST API server
+│       ├── dashboard.py             # Streamlit Route Intelligence UI
+│       └── predictor.py             # Model warmup, artifact checks, live route prediction
+├── workspace/                       # Runtime artifacts, MLflow DB & reports (ignored via .gitignore; .gitkeep tracked)
 ├── .dockerignore
-├── requirements-serving.txt    # Serving runtime dependencies
-└── README.md
+├── .gitignore
+├── Dockerfile                       # Container build for server deployment
+├── README.md
+├── requirements-serving.txt         # Serving runtime dependencies
+└── requirements.txt                 # Full project dependencies
 ```
-
-> **Note:** Local datasets (`data/`), MLflow logs (`mlruns/`), and trained model artifacts (`workspace/`) are excluded via `.gitignore`.
 
 ---
 
@@ -136,7 +183,7 @@ optimile/
 ### 1. Install Dependencies
 ```bash
 git clone <your-repo-url>
-cd DEPI-ML-Projects
+cd DEPI-ML-Projects/optimile
 pip install -r requirements-serving.txt
 ```
 

@@ -2,4 +2,3 @@
 -r optimile/requirements-serving.txt
 streamlit
 pydeck
-joblib
