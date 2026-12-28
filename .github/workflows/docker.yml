@@ -1,22 +1,78 @@
-name: Build OptiMile Docker Image
+name: OptiMile CI
 
-on:
+"on":
   push:
-    branches: [ "main" ]
-    paths:
-      - "optimile/Dockerfile"
-      - "optimile/.dockerignore"
-      - "optimile/requirements-serving.txt"
-      - "optimile/src/**"
-      - ".github/workflows/docker.yml"
+    branches: [main]
+    paths: ['optimile/**', '.github/workflows/docker.yml']
+  pull_request:
+    branches: [main]
+    paths: ['optimile/**', '.github/workflows/docker.yml']
   workflow_dispatch:
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+permissions:
+  contents: read
 
-      - name: Build Docker image
-        run: docker build -t optimile-serving:latest ./optimile
+jobs:
+  tests:
+    name: Dependencies and regression tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: optimile
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            optimile/requirements.txt
+            optimile/requirements-serving.txt
+      - name: Install dashboard and API dependencies
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip check
+      - name: Compile and test without model artifacts
+        run: |
+          python -m compileall -q src scripts tests
+          python -c "import torch; from src.serving.app import app; import streamlit, pydeck"
+          python -m unittest discover -s tests -v
+
+  docker:
+    name: Docker build and health smoke test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: optimile
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build CPU API image
+        run: docker build -t optimile:ci .
+      - name: Start and check API without model artifacts
+        run: |
+          docker run -d --name optimile-ci -p 127.0.0.1:8000:8000 optimile:ci
+          # Container creation can finish before PyTorch imports and Uvicorn startup.
+          # Retry transient connection resets/refusals, but fail if the process exits.
+          deadline=$((SECONDS + 120))
+          while (( SECONDS < deadline )); do
+            if [[ "$(docker inspect --format '{{.State.Running}}' optimile-ci)" != "true" ]]; then
+              echo "API container exited before becoming ready."
+              exit 1
+            fi
+            if curl --fail --silent --show-error --connect-timeout 2 --max-time 5 \
+              http://127.0.0.1:8000/health --output /tmp/optimile-health.json; then
+              python -c "import json; d=json.load(open('/tmp/optimile-health.json')); assert d['ready'] is False and len(d['missing']) == 8, d"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "API did not respond within 120 seconds."
+          exit 1
+      - name: Container logs on failure
+        if: failure()
+        run: docker logs optimile-ci || true
+      - name: Stop container
+        if: always()
+        run: docker rm -f optimile-ci || true

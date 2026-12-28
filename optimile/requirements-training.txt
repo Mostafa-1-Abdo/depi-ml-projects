@@ -1,0 +1,9 @@
+# Offline data preparation and notebook experiments (not required for serving).
+-r requirements-serving.txt
+ijson
+pyarrow
+tqdm
+xgboost
+matplotlib
+seaborn
+jupyterlab

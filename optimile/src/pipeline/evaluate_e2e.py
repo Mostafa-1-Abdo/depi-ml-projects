@@ -101,7 +101,7 @@ def build_e2e_report(
     paths: OptiMilePaths | None = None,
     config: Dict[str, Any] | None = None,
 ) -> Dict[str, Any]:
-    cfg = config or load_config()
+    cfg = config if config is not None else load_config()
     p = paths or build_paths(config=cfg, create_missing_dirs=True)
     missing = check_required_artifacts(p, cfg)
 
@@ -128,6 +128,8 @@ def build_e2e_report(
             "primary_gain_pct": primary_gain,
             "primary_gain_source": primary_source,
             "e2e_sanity_check": {
+                "gap_pct": cascading_gap,
+                # Compatibility with existing V1 report consumers; use gap_pct in new code.
                 "gain_pct": cascading_gap,
                 "routes_count": cascading_routes,
                 "label": f"Mean cascading gap across {cascading_routes} available routes",
@@ -162,7 +164,7 @@ def save_reports(report: Dict[str, Any], paths: OptiMilePaths) -> Dict[str, Path
     hb = report["headline_benchmarks"]
     sanity = hb["e2e_sanity_check"]
     primary = hb.get("primary_gain_pct")
-    cascading = sanity.get("gain_pct")
+    cascading = sanity.get("gap_pct", sanity.get("gain_pct"))
     route_summary = report["artifacts_summary"].get("tier3_route_summary", {})
 
     def fmt(value: Any, suffix: str = "") -> str:
@@ -209,8 +211,8 @@ def main() -> None:
         }
         if hb.get("primary_gain_pct") is not None:
             metrics["primary_gain_pct"] = float(hb["primary_gain_pct"])
-        if hb["e2e_sanity_check"].get("gain_pct") is not None:
-            metrics["e2e_sanity_check_gain_pct"] = float(hb["e2e_sanity_check"]["gain_pct"])
+        if hb["e2e_sanity_check"].get("gap_pct") is not None:
+            metrics["e2e_sanity_check_gap_pct"] = float(hb["e2e_sanity_check"]["gap_pct"])
         run_id = log_run_summary(
             run_name="evaluate_e2e",
             params={"dataset_version": report["dataset_version"], "evaluation_status": report["evaluation_status"]},

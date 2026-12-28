@@ -42,7 +42,7 @@ An employee attrition classification mini project exploring workplace factors an
 ```text
 DEPI-ML-Projects/
 ├── .devcontainer/              # Development container
-├── .github/workflows/          # OptiMile Docker build CI
+├── .github/workflows/          # OptiMile tests and Docker CI
 ├── hr-churn/                   # Employee attrition project
 │   ├── data/
 │   └── notebooks/
@@ -50,9 +50,11 @@ DEPI-ML-Projects/
 │   ├── assets/
 │   ├── data/
 │   ├── docs/
+│   ├── examples/
 │   ├── notebooks/
 │   ├── scripts/
 │   ├── src/
+│   ├── tests/
 │   └── workspace/
 ├── LICENSE
 ├── requirements.txt           # Streamlit Cloud deployment dependencies

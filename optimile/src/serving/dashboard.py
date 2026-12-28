@@ -1968,7 +1968,7 @@ def _render_map_section(
         st.button(
             "Fit route",
             key="fit_route_button",
-            use_container_width=True,
+            width="stretch",
             on_click=_fit_route,
             help="Fit all route coordinates cleanly inside the map viewport.",
         )
@@ -1977,7 +1977,7 @@ def _render_map_section(
         st.button(
             "⤡ Exit" if is_fullscreen else "⤢ Fullscreen",
             key="fullscreen_map_button",
-            use_container_width=True,
+            width="stretch",
             on_click=_toggle_fullscreen,
             help=(
                 "Exit fullscreen map view."
@@ -2006,7 +2006,7 @@ def _render_map_section(
 
         map_slot.pydeck_chart(
             route_map,
-            use_container_width=True,
+            width="stretch",
             height=chart_height,
             key=(
                 f"optimile_route_map_{st.session_state['map_generation']}"
@@ -2288,7 +2288,7 @@ with st.sidebar:
     run_clicked = st.button(
         "Optimize route",
         type="primary",
-        use_container_width=True,
+        width="stretch",
         disabled=not (departure_valid and csv_valid),
         key="optimize_route",
     )
@@ -2323,7 +2323,7 @@ with manifest_area:
     edited_df = st.data_editor(
         initial_df,
         num_rows="dynamic",
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
         key=f"stops_editor_{upload_token}",
         column_config={
@@ -2545,7 +2545,7 @@ with results_area:
         with head_right:
             st.button(
                 "Clear route results",
-                use_container_width=True,
+                width="stretch",
                 key="clear_route_results",
                 on_click=_clear_results,
             )
@@ -2614,7 +2614,7 @@ with results_area:
 
             st.dataframe(
                 schedule_df,
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
                 height=min(460, 44 + len(schedule_df) * 38),
             )
@@ -2660,7 +2660,7 @@ with results_area:
 
             st.dataframe(
                 route_df,
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
             )
 

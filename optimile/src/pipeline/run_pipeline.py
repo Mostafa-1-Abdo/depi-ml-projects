@@ -30,7 +30,7 @@ def run_prepare_data(paths: OptiMilePaths) -> None:
     if hasattr(mod, "PROCESSED_DIR"):
         mod.PROCESSED_DIR = paths.processed_dataset_dir
         paths.processed_dataset_dir.mkdir(parents=True, exist_ok=True)
-    if hasattr(mod, "RAW_DIR") and paths.raw_inputs_dir.exists():
+    if hasattr(mod, "RAW_DIR"):
         mod.RAW_DIR = paths.raw_inputs_dir
     mod.main()
 
@@ -86,7 +86,7 @@ def parse_args(argv: List[str] | None = None) -> argparse.Namespace:
 def main(argv: List[str] | None = None) -> int:
     args = parse_args(argv)
     cfg = load_config()
-    p = build_paths(create_missing_dirs=True)
+    p = build_paths(config=cfg, create_missing_dirs=True)
 
     print(f"[INFO] Repo root:      {p.repo_root}")
     print(
@@ -106,9 +106,10 @@ def main(argv: List[str] | None = None) -> int:
             return 2
 
     if not args.skip_verify:
-        required_parquets = (
-            p.processed_dataset_dir / "tier1_train.parquet",
-            p.processed_dataset_dir / "tier2_train.parquet",
+        required_parquets = tuple(
+            p.processed_dataset_dir / f"tier{tier}_{split}.parquet"
+            for tier in (1, 2)
+            for split in ("train", "val", "test")
         )
         parquet_ready = all(path.is_file() for path in required_parquets)
         if not parquet_ready:
@@ -147,8 +148,8 @@ def main(argv: List[str] | None = None) -> int:
                 metrics={
                     **({"primary_gain_pct": float(hb["primary_gain_pct"])}
                        if hb.get("primary_gain_pct") is not None else {}),
-                    **({"e2e_sanity_check_gain_pct": float(hb["e2e_sanity_check"]["gain_pct"])}
-                       if hb["e2e_sanity_check"].get("gain_pct") is not None else {}),
+                    **({"e2e_sanity_check_gap_pct": float(hb["e2e_sanity_check"]["gap_pct"])}
+                       if hb["e2e_sanity_check"].get("gap_pct") is not None else {}),
                     "tier3_route_results_rows": float(
                         report["artifacts_summary"]["tier3_route_results_rows"]
                     ),
@@ -164,9 +165,10 @@ def main(argv: List[str] | None = None) -> int:
     if final_missing:
         print(f"[WARN] Pipeline finished with missing artifacts: {final_missing}")
     if not args.skip_verify:
-        required_parquets = (
-            p.processed_dataset_dir / "tier1_train.parquet",
-            p.processed_dataset_dir / "tier2_train.parquet",
+        required_parquets = tuple(
+            p.processed_dataset_dir / f"tier{tier}_{split}.parquet"
+            for tier in (1, 2)
+            for split in ("train", "val", "test")
         )
         if not all(path.is_file() for path in required_parquets):
             print("[WARN] Data verification was not completed because required Parquet files are unavailable.")

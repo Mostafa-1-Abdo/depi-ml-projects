@@ -45,7 +45,7 @@ def _is_colab() -> bool:
 
 
 def resolve_drive_root(config: Dict[str, Any] | None = None) -> Path:
-    cfg = config or load_config()
+    cfg = config if config is not None else load_config()
     root = repo_root()
 
     # 1. Explicit override via environment variable
@@ -53,13 +53,24 @@ def resolve_drive_root(config: Dict[str, Any] | None = None) -> Path:
     if env_override:
         return Path(env_override).expanduser().resolve()
 
-    # 2. Local workspace inside repo (current setup without Google Drive Desktop)
-    workspace_rel = cfg.get("drive", {}).get("workspace_rel", "workspace")
-    if (root / workspace_rel).exists():
+    # 2. Prefer local data or artifacts, not the tracked empty workspace/.gitkeep.
+    drive_cfg = cfg.get("drive", {})
+    rel = cfg.get("paths", {})
+    workspace_rel = rel.get("workspace_rel", drive_cfg.get("workspace_rel", "workspace"))
+    local_data_dirs = (
+        root / rel.get("raw_inputs_rel", "data/raw/model_build_inputs"),
+        root / rel.get("processed_dataset_rel", "data/processed/dataset_01"),
+        *(root / rel.get(f"artifacts_tier{tier}_rel", f"{workspace_rel}/artifacts/tier{tier}")
+          for tier in (1, 2, 3)),
+    )
+    if any(
+        directory.is_dir()
+        and any(item.is_file() and item.name != ".gitkeep" for item in directory.iterdir())
+        for directory in local_data_dirs
+    ):
         return root
 
     # 3. Environment-specific candidates (Colab vs Windows Drive Desktop / local cache)
-    drive_cfg = cfg.get("drive", {})
     candidates = (
         drive_cfg.get("colab_candidates", [])
         if _is_colab()
@@ -67,7 +78,7 @@ def resolve_drive_root(config: Dict[str, Any] | None = None) -> Path:
     )
     for candidate in candidates:
         p = Path(candidate).expanduser()
-        if p.exists():
+        if p.is_dir():
             return p.resolve()
 
     return root
@@ -76,26 +87,31 @@ def resolve_drive_root(config: Dict[str, Any] | None = None) -> Path:
 def build_paths(
     config_path: Path | None = None,
     *,
+    config: Dict[str, Any] | None = None,
     create_missing_dirs: bool = False,
 ) -> OptiMilePaths:
-    cfg = load_config(config_path)
+    """Build paths from a YAML file or an already-loaded configuration."""
+    if config_path is not None and config is not None:
+        raise ValueError("Pass either config_path or config, not both.")
+    cfg = config if config is not None else load_config(config_path)
     root = repo_root()
     drive_root = resolve_drive_root(cfg)
     rel = cfg.get("paths", {})
 
-    workspace_dir = drive_root / rel.get("workspace_rel", "workspace")
+    workspace_rel = rel.get("workspace_rel", cfg.get("drive", {}).get("workspace_rel", "workspace"))
+    workspace_dir = drive_root / workspace_rel
     paths = OptiMilePaths(
         repo_root=root,
         drive_root=drive_root,
         workspace_dir=workspace_dir,
         raw_inputs_dir=drive_root / rel.get("raw_inputs_rel", "data/raw/model_build_inputs"),
-        processed_dataset_dir=drive_root / rel.get("processed_dataset_rel", "workspace/data/processed/dataset_01"),
-        artifacts_tier1_dir=drive_root / rel.get("artifacts_tier1_rel", "workspace/artifacts/tier1"),
-        artifacts_tier2_dir=drive_root / rel.get("artifacts_tier2_rel", "workspace/artifacts/tier2"),
-        artifacts_tier3_dir=drive_root / rel.get("artifacts_tier3_rel", "workspace/artifacts/tier3"),
-        mlruns_dir=drive_root / rel.get("mlruns_rel", "workspace/mlruns"),
-        mlflow_db_path=drive_root / rel.get("mlflow_db_rel", "workspace/mlflow.db"),
-        reports_dir=drive_root / rel.get("reports_rel", "workspace/reports"),
+        processed_dataset_dir=drive_root / rel.get("processed_dataset_rel", "data/processed/dataset_01"),
+        artifacts_tier1_dir=drive_root / rel.get("artifacts_tier1_rel", f"{workspace_rel}/artifacts/tier1"),
+        artifacts_tier2_dir=drive_root / rel.get("artifacts_tier2_rel", f"{workspace_rel}/artifacts/tier2"),
+        artifacts_tier3_dir=drive_root / rel.get("artifacts_tier3_rel", f"{workspace_rel}/artifacts/tier3"),
+        mlruns_dir=drive_root / rel.get("mlruns_rel", f"{workspace_rel}/mlruns"),
+        mlflow_db_path=drive_root / rel.get("mlflow_db_rel", f"{workspace_rel}/mlflow.db"),
+        reports_dir=drive_root / rel.get("reports_rel", f"{workspace_rel}/reports"),
     )
 
     if create_missing_dirs:
@@ -116,7 +132,7 @@ def check_required_artifacts(
     paths: OptiMilePaths,
     config: Dict[str, Any] | None = None,
 ) -> Dict[str, List[str]]:
-    cfg = config or load_config()
+    cfg = config if config is not None else load_config()
     expected = cfg.get("artifacts", {})
     tier_dirs = {
         "tier1": paths.artifacts_tier1_dir,

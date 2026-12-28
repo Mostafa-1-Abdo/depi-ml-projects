@@ -5,15 +5,12 @@ random_seed: 42
 drive:
   folder_name: "OptiMile: AI Smart Last Mile Route Optimization"
   workspace_rel: "workspace"
-  local_candidates:
-    - "D:/Repos/DEPI-ML-Projects/optimile"
-    - "D:/Cache/OptiMile_Drive"
-  windows_candidates:
-    - "G:/My Drive/OptiMile: AI Smart Last Mile Route Optimization"
-    - "G:/My Drive/DEPI/OptiMile: AI Smart Last Mile Route Optimization"
+  # Override the data/artifact root with OPTIMILE_DRIVE_ROOT.
+  # Optional candidates are checked only when the local workspace has no data.
+  local_candidates: []
+  windows_candidates: []
   colab_candidates:
     - "/content/drive/MyDrive/OptiMile: AI Smart Last Mile Route Optimization"
-    - "/content/drive/MyDrive/DEPI/OptiMile: AI Smart Last Mile Route Optimization"
 
 paths:
   raw_inputs_rel: "data/raw/model_build_inputs"
@@ -49,5 +46,5 @@ artifacts:
 
 benchmarks:
   primary_gain_pct: 11.63
-  e2e_sanity_check_gain_pct: 22.18
+  e2e_sanity_check_gap_pct: 22.18
   e2e_sanity_check_routes: 10

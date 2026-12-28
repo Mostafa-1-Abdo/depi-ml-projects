@@ -8,7 +8,7 @@
   Predict travel and service durations, optimize the delivery sequence, and turn a manifest into an actionable route plan.
 
   [![Live demo](https://img.shields.io/badge/Live%20Demo-Streamlit-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)](https://optimile.streamlit.app)
-  [![Docker CI](https://github.com/Mostafa-1-Abdo/depi-ml-projects/actions/workflows/docker.yml/badge.svg)](https://github.com/Mostafa-1-Abdo/depi-ml-projects/actions/workflows/docker.yml)
+  [![CI](https://github.com/Mostafa-1-Abdo/depi-ml-projects/actions/workflows/docker.yml/badge.svg)](https://github.com/Mostafa-1-Abdo/depi-ml-projects/actions/workflows/docker.yml)
   [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)](docs/reproducibility.md#quickstart)
   [![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)](docs/api.md)
   [![License MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](../LICENSE)
@@ -98,7 +98,7 @@ The separate 10-route check measures how routing quality changes when Tier 3 use
 
 [Open the live demo](https://optimile.streamlit.app).
 
-- Import a CSV manifest or enter stops manually; choose a supported depot and departure time. Use your own compatible manifest or enter a small test scenario.
+- Import a CSV manifest or enter stops manually; choose a supported depot and departure time. Try the included [162-stop evaluation manifest](examples/sample_eval_route.csv) for a functional demo.
 - Optimize the sequence and display estimated driving, service and total duration.
 - Compare estimated driving time against input order and Nearest Neighbor.
 - Inspect the interactive pydeck route map (including fullscreen and stop focus) and export the itinerary.
@@ -112,6 +112,7 @@ optimile/
 ├── assets/                     # Project branding
 ├── data/                       # Raw & processed datasets (ignored)
 ├── docs/                       # Setup, reproducibility and API reference
+├── examples/                   # 162-stop evaluation-route CSV manifest
 ├── notebooks/
 │   ├── tier1/                  # Linear and tree-based travel-time experiments
 │   ├── tier2/                  # Planned service-time experiments
@@ -123,11 +124,13 @@ optimile/
 │   ├── inference/              # Feature engineering, three tiers, integration
 │   ├── pipeline/               # Configuration, paths, evaluation, MLflow
 │   └── serving/                # FastAPI, Streamlit and shared predictor
+├── tests/                      # Artifact-free regression and smoke tests
 ├── workspace/                  # Model artifacts, reports and MLflow (ignored)
 ├── Dockerfile                  # CPU-only serving container
-├── requirements.txt            # Original project dependency manifest
+├── requirements.txt            # Dashboard + API/runtime
 ├── requirements-serving.txt    # API/runtime
-└── README.md
+├── requirements-training.txt   # Additional training dependencies
+└── .env.example                # Runtime configuration template
 ```
 
 ## Documentation
@@ -136,7 +139,7 @@ optimile/
 | --- | --- |
 | [Reproducibility & deployment](docs/reproducibility.md) | Local setup, model artifacts, data preparation, training, evaluation and Docker |
 | [API reference](docs/api.md) | FastAPI endpoints and example request |
-| [Verification](docs/reproducibility.md#verification) | Original smoke-test results and Docker build CI |
+| [Testing](docs/reproducibility.md#testing) | Regression tests and CI smoke checks |
 
 ## Limitations
 
@@ -152,6 +155,6 @@ Future development focuses on Egyptian localization (real data where available, 
 
 ## Attribution & License
 
-OptiMile is the DEPI Round 5 machine-learning graduation project. This branch retains the original project code and deployment; documentation has been reorganized after the defense. The [original defense snapshot](https://github.com/Mostafa-1-Abdo/depi-ml-projects/tree/c4a513a99cfc85072f7c1ded7d6e67ce008d1ab8/optimile) remains available. Project code: [MIT License](../LICENSE).
+OptiMile is the DEPI Round 5 machine-learning graduation project. See the [original V1 snapshot](https://github.com/Mostafa-1-Abdo/depi-ml-projects/tree/c4a513a99cfc85072f7c1ded7d6e67ce008d1ab8/optimile) or the [independent project repository](https://github.com/Mostafa-1-Abdo/optimile). Project code: [MIT License](../LICENSE).
 
-**Research data:** [2021 Amazon Last Mile Routing Research Challenge Dataset](https://registry.opendata.aws/amazon-last-mile-challenges/), copyright Amazon.com, Inc. or its affiliates. The dataset is licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), separately from the code. The original datasets are not tracked in this repository. The source dataset uses obfuscated locations and regenerated identifiers. No Amazon endorsement is implied.
+**Research data and example manifest:** [2021 Amazon Last Mile Routing Research Challenge Dataset](https://registry.opendata.aws/amazon-last-mile-challenges/), copyright Amazon.com, Inc. or its affiliates. The dataset is licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). The bundled `examples/sample_eval_route.csv` is an adapted subset (CSV conversion with stop-level package aggregates and placeholder time-window bounds) distributed under the source dataset's terms for noncommercial research and demonstration. It is not covered by the project's MIT license. The source dataset uses obfuscated locations and regenerated identifiers. No Amazon endorsement is implied.
