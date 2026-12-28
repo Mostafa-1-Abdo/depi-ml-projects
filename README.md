@@ -1,60 +1,64 @@
-# DEPI Machine Learning Projects Repository
+<div align="center">
 
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+# DEPI Machine Learning Projects
+
+**AI & Data Science · Microsoft Machine Learning Engineer**
+
+[![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![Jupyter](https://img.shields.io/badge/Jupyter-Notebooks-F37626?style=flat-square&logo=jupyter&logoColor=white)](https://jupyter.org/)
 [![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-ML-F7931E?style=flat-square&logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
-[![DEPI](https://img.shields.io/badge/Program-DEPI-0A66C2?style=flat-square)](#overview)
+[![Docker CI](https://github.com/Mostafa-1-Abdo/depi-ml-projects/actions/workflows/docker.yml/badge.svg)](https://github.com/Mostafa-1-Abdo/depi-ml-projects/actions/workflows/docker.yml)
+[![MIT License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
+
+</div>
 
 ## Overview
 
-This repository serves as a centralized monorepo containing two machine learning projects developed under the **Digital Egypt Pioneers Initiative (DEPI)**. It includes a mini project focused on Human Resources Analytics (`hr-churn`) and a capstone graduation project delivering an end-to-end ML-to-RL last-mile route optimization system (`optimile`).
+This monorepo contains the machine-learning mini project and graduation project developed during the Digital Egypt Pioneers Initiative (DEPI), Round 5.
 
----
+| Project | Domain | Focus | Status |
+| --- | --- | --- | --- |
+| [HR Churn](hr-churn/) | People analytics | Employee attrition classification | Completed |
+| [OptiMile](optimile/) | Logistics | Hybrid ML-to-RL last-mile route optimization | Graduation project |
 
-## Portfolio Projects
+## OptiMile
 
-| Project | Domain | Scope | Tech Stack | Status |
-| :--- | :--- | :--- | :--- | :--- |
-| **[`hr-churn`](./hr-churn)** | HR Analytics | Mini Project | Python, Scikit-learn, Classification | Completed |
-| **[`optimile`](./optimile)** | Logistics & Supply Chain | Graduation Project | **LightGBM** (Tier 1), **CatBoost** (Tier 2), **PPO + 2-opt/Or-opt** (Tier 3), FastAPI, Streamlit, Docker, GitHub Actions CI | Completed & CI Verified |
+<div align="center">
+  <a href="optimile/"><img src="optimile/assets/logo.gif" alt="OptiMile" width="300" /></a>
+</div>
 
-### Project Highlights
+OptiMile predicts travel and planned service durations and uses reinforcement learning with local search to optimize single-vehicle delivery sequences. The recorded standalone routing experiment achieved **11.63% lower mean driving time** than driver order on 407 held-out routes using supplied travel-time matrices. This is a research benchmark, not measured fleet savings.
 
-- **[`hr-churn`](./hr-churn):** Employee attrition intelligence predictor built to analyze workplace factors and classify churn risk.
-- **[`optimile`](./optimile):** Parallel two-branch last-mile delivery optimization system (Amazon Last Mile 2021 expanded to 9,184 routes across 5 US cities; 407 hold-out routes; **+11.63%** standalone Tier 3 vs. drivers):
-  - **Branch 1 (Sequencing):** **LightGBM** (Tier 1 pairwise travel-time matrix) → **PPO_BestOfK_2opt_Oropt** (Tier 3 open-route order) with **Zero Service-Time Leakage**.
-  - **Branch 2 (ETA / Dwell):** **CatBoostRegressor** (Tier 2 parallel stop service-time estimation), merged at **Serving / Streamlit**.
-  - **Serving & MLOps:** FastAPI REST backend, interactive Streamlit Route Intelligence dashboard, production `Dockerfile`, and automated Docker build verification via GitHub Actions.
+[Project README](optimile/README.md) · [Live demo](https://optimile.streamlit.app) · [Technical documentation](optimile/docs/reproducibility.md) · [API reference](optimile/docs/api.md)
 
----
+## HR Churn
 
-## Directory Architecture
+An employee attrition classification mini project exploring workplace factors and churn risk using Python, Jupyter notebooks and scikit-learn.
+
+[Project README](hr-churn/README.md)
+
+## Repository Structure
 
 ```text
 DEPI-ML-Projects/
-├── .devcontainer/
-│   └── devcontainer.json          # Dev container config for Streamlit
-├── .github/workflows/docker.yml   # Automated Docker build CI for OptiMile
-├── hr-churn/                      # Mini Project: Employee Attrition Predictor
+├── .devcontainer/              # Development container
+├── .github/workflows/          # OptiMile Docker build CI
+├── hr-churn/                   # Employee attrition project
 │   ├── data/
-│   ├── notebooks/
-│   ├── .gitignore
-│   ├── requirements.txt
-│   └── README.md
-├── optimile/                      # Graduation Project: Last-Mile Route Optimization
+│   └── notebooks/
+├── optimile/                   # Graduation project
 │   ├── assets/
 │   ├── data/
+│   ├── docs/
 │   ├── notebooks/
 │   ├── scripts/
 │   ├── src/
-│   ├── workspace/
-│   ├── .dockerignore
-│   ├── .gitignore
-│   ├── Dockerfile
-│   ├── requirements-serving.txt
-│   ├── requirements.txt
-│   └── README.md
+│   └── workspace/
 ├── LICENSE
-├── requirements.txt               # Root requirements for Streamlit Cloud deployment
+├── requirements.txt           # Streamlit Cloud deployment dependencies
 └── README.md
 ```
+
+## License
+
+Project code is available under the [MIT License](LICENSE). Datasets retain their respective source licenses; see each project's documentation for details.
