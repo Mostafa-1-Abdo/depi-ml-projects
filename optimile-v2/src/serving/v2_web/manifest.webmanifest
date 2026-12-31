@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "OptiMile Dispatch",
+  "short_name": "OptiMile",
+  "description": "OptiMile route planning and browser-local offline dispatch simulation",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#101010",
+  "theme_color": "#101010",
+  "icons": [
+    {"src": "/static/v2/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/static/v2/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

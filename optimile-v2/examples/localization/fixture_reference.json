@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "source_kind": "fixture",
+  "source_name": "Second toy asymmetric matrix; not measured truth",
+  "node_ids": ["D", "A", "B", "C", "E"],
+  "travel_times_seconds": [
+    [0, 2, 40, 10, 9],
+    [18, 0, 5, 20, 7],
+    [8, 25, 0, 3, 20],
+    [14, 9, 30, 0, 2],
+    [7, 11, 4, 20, 0]
+  ]
+}

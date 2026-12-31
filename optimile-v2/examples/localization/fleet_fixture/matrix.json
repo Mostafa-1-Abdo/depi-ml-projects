@@ -1,0 +1,1 @@
+{"schema_version":1,"node_ids":["D","A","B","C"],"travel_times_seconds":[[0,10,10,50],[10,0,40,10],[10,40,0,10],[50,10,10,0]],"source_kind":"fixture","source_name":"handcrafted directed costs; no real traffic"}

@@ -1,0 +1,4 @@
+# Optional: full research environment with CPU PyTorch.
+-r requirements-training.txt
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.16.0+cpu

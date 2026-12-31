@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "source_kind": "fixture",
+  "source_name": "Toy asymmetric cost matrix, handcrafted for tests only",
+  "node_ids": ["D", "A", "B", "C", "E"],
+  "travel_times_seconds": [
+    [0, 30, 4, 50, 19],
+    [20, 0, 8, 2, 11],
+    [5, 1, 0, 45, 50],
+    [40, 3, 40, 0, 5],
+    [12, 6, 7, 8, 0]
+  ]
+}

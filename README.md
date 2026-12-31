@@ -31,6 +31,8 @@ OptiMile predicts travel and planned service durations and uses reinforcement le
 
 [Project README](optimile/README.md) · [Live demo](https://optimile.streamlit.app) · [Technical documentation](optimile/docs/reproducibility.md) · [API reference](optimile/docs/api.md)
 
+**Post-defense development:** [OptiMile V2](optimile-v2/README.md) is a separate continuation of the project, with multi-vehicle dispatch and an Egyptian simulated road-network pilot. This folder currently contains the stable V2.0.0 snapshot. The original graduation project and its benchmark remain available above. See the [independent repository](https://github.com/Mostafa-1-Abdo/optimile) for release status.
+
 ## HR Churn
 
 An employee attrition classification mini project exploring workplace factors and churn risk using Python, Jupyter notebooks and scikit-learn.
@@ -56,6 +58,7 @@ DEPI-ML-Projects/
 │   ├── src/
 │   ├── tests/
 │   └── workspace/
+├── optimile-v2/                # Post-defense development snapshot
 ├── LICENSE
 ├── requirements.txt           # Streamlit Cloud deployment dependencies
 └── README.md

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "route_id": "toy-fleet-wave",
+  "source_kind": "fixture",
+  "source_name": "Handcrafted fleet algorithm fixture; not Egyptian or operational data",
+  "split": "unspecified",
+  "depot": {"code":"TOY", "region":"fixture", "node_id":"D", "lat":0, "lng":0},
+  "stops": [
+    {"stop_id":"A","lat":0.01,"lng":0,"volume_cm3":60,"planned_service_seconds":10,"has_time_window":true,"tw_start_h":0,"tw_end_h":0.008333333333333333},
+    {"stop_id":"B","lat":0,"lng":0.01,"volume_cm3":40,"planned_service_seconds":10,"has_time_window":true,"tw_start_h":0,"tw_end_h":0.008333333333333333},
+    {"stop_id":"C","lat":0.01,"lng":0.01,"volume_cm3":40,"planned_service_seconds":10,"has_time_window":false}
+  ]
+}

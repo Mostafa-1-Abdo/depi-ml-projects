@@ -1,0 +1,10 @@
+*
+!requirements.txt
+!src/
+!src/**
+!assets/
+!assets/**
+**/__pycache__/
+**/*.pyc
+!scripts/
+!scripts/install_demo_bundle.py

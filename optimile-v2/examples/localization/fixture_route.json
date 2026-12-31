@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "route_id": "toy-directed-route",
+  "source_kind": "fixture",
+  "source_name": "Handcrafted algorithm test fixture — not operational or Egyptian data",
+  "split": "unspecified",
+  "depot": {"code": "TOY", "region": "synthetic", "node_id": "D", "lat": 0.0, "lng": 0.0},
+  "stops": [
+    {"stop_id": "A", "lat": 0.01, "lng": 0.0, "packages": 1, "volume_cm3": 100, "max_pkg_volume_cm3": 100, "planned_service_seconds": 20},
+    {"stop_id": "B", "lat": 0.02, "lng": 0.01, "packages": 2, "volume_cm3": 300, "max_pkg_volume_cm3": 200, "planned_service_seconds": 40},
+    {"stop_id": "C", "lat": 0.0, "lng": 0.02, "packages": 1, "volume_cm3": 150, "max_pkg_volume_cm3": 150, "planned_service_seconds": 30},
+    {"stop_id": "E", "lat": 0.01, "lng": 0.02, "packages": 1, "volume_cm3": 500, "max_pkg_volume_cm3": 500, "planned_service_seconds": 25}
+  ],
+  "driver_order": ["D", "A", "B", "C", "E"]
+}

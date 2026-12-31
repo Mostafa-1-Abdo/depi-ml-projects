@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>OptiMile | Research workspace</title>
+    <link href="/static/v2/styles.css" rel="stylesheet" />
+  </head>
+  <body>
+    <aside class="sidebar">
+      <a class="brand" href="/"
+        ><img class="brand-logo" src="/brand/logo.gif" alt="OptiMile" width="180" height="102"
+      /></a>
+      <div class="nav-label">RESEARCH WORKSPACE</div>
+      <nav>
+        <button data-page="models" class="active"><span>▥</span> Model laboratory</button
+        ><button data-page="dataset"><span>▦</span> Data provenance</button
+        ><button data-page="system"><span>◎</span> System overview</button
+        ><a class="back-product" href="/">← Dispatch workspace</a>
+      </nav>
+      <div class="side-bottom">
+        Local research<small>SYNTHETIC PILOT</small
+        ><button id="theme" class="theme-switch" type="button" aria-pressed="false">
+          ◐ Appearance
+        </button>
+      </div>
+    </aside>
+    <main>
+      <header>
+        <div>
+          <div class="eyebrow">OPTIMILE / RESEARCH</div>
+          <h1 id="page-title">Model laboratory</h1>
+        </div>
+        <span class="badge"><i></i> SIMULATION</span>
+      </header>
+      <section id="models" class="page">
+        <div class="intro">
+          <div>
+            <p class="eyebrow">EXPERIMENT TRACKING</p>
+            <h2>Performance, not assumptions.</h2>
+            <p>
+              Validation-selected champions, chronological holdout scores and routing comparisons on
+              synthetic Cairo deliveries.
+            </p>
+          </div>
+        </div>
+        <div id="model-results" class="cards-grid"></div>
+      </section>
+      <section id="dataset" class="page" hidden>
+        <div class="intro">
+          <div>
+            <p class="eyebrow">DATA GOVERNANCE</p>
+            <h2>Grounded in Cairo.</h2>
+            <p>Real public road geometry. Simulated orders, durations and driver sequences.</p>
+          </div>
+        </div>
+        <div id="data-results" class="cards-grid"></div>
+      </section>
+      <section id="system" class="page" hidden>
+        <div class="intro">
+          <div>
+            <p class="eyebrow">ARCHITECTURE</p>
+            <h2>From road data to dispatch.</h2>
+            <p>
+              Modular inference and optimization, independent from the original Amazon prototype.
+            </p>
+          </div>
+        </div>
+        <div class="cards-grid">
+          <article class="panel">
+            <p class="eyebrow">01 · TRAVEL</p>
+            <h3>Tier 1</h3>
+            <p>
+              Predicts pairwise travel durations from public-road estimates, geographic and temporal
+              features.
+            </p>
+          </article>
+          <article class="panel">
+            <p class="eyebrow">02 · SERVICE</p>
+            <h3>Tier 2</h3>
+            <p>Predicts delivery service duration from parcel and stop features.</p>
+          </article>
+          <article class="panel">
+            <p class="eyebrow">03 · OPTIMIZATION</p>
+            <h3>Tier 3</h3>
+            <p>
+              Validated routing strategy plus multi-vehicle volume and time-window solver. PPO
+              remains an experimental alternative.
+            </p>
+          </article>
+          <article class="panel">
+            <p class="eyebrow">04 · VERIFICATION</p>
+            <h3>Evidence and scope</h3>
+            <p>
+              The current pilot is synthetic. Real-company data, traffic integration, GPS
+              validation, return journeys and production security remain future work.
+            </p>
+            <a href="/docs">Open local API documentation →</a>
+          </article>
+        </div>
+      </section>
+      <footer>OptiMile · Research workspace <span>Simulation evidence only</span></footer>
+    </main>
+    <script src="/static/v2/research.js" defer></script>
+  </body>
+</html>

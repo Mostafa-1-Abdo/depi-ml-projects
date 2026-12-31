@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: optimile-v2-demo
+    runtime: docker
+    plan: free
+    branch: feat/v2-localization-foundation
+    healthCheckPath: /ready
+    envVars:
+      - key: OPTIMILE_PUBLIC_DEMO
+        value: "1"
+      - key: OPTIMILE_DEMO_BUNDLE_URL
+        sync: false
+      - key: OPTIMILE_DEMO_BUNDLE_SHA256
+        value: d6826d18b3b7f2cb7279d04c348a8fb877aa960c1bcf9b3dbda5cfa8306e522b
